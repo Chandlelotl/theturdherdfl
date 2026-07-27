@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+/*
+ * Tokens transcribed from the approved design (Turd Herd Landing v3).
+ * Values are the design's literal hexes — don't "improve" them.
+ */
+@theme {
+  /* Greens, light → dark. 500 is the primary green (links, eyebrows, checks);
+     700 is the dark section fill; 900 is heading ink. */
+  --color-brand-50: #f4f9f5;
+  --color-brand-100: #e3f2e8;
+  --color-brand-200: #d8e6db;
+  --color-brand-300: #8fd4a4;
+  --color-brand-400: #a9c9b3;
+  --color-brand-500: #2e7d46;
+  --color-brand-600: #1e5c32;
+  --color-brand-700: #123b24;
+  --color-brand-800: #0c2818;
+  --color-brand-900: #0f2417;
+
+  /* Accent — CTAs only. The design pairs it with accent-ink, never white:
+     #221200 on #ff7a1a is 6.97:1, so it clears AA at any size. */
+  --color-accent: #ff7a1a;
+  --color-accent-ink: #221200;
+
+  /* Body ink, light → dark.
+     ink-soft is the design's #71877a nudged darker: the original is 3.85:1 on
+     white, which fails AA for the 12–15px text it's used on. #647a6d is 4.62:1
+     and keeps the same muted sage. */
+  --color-ink-soft: #647a6d;
+  --color-ink-mid: #42584a;
+  --color-ink-muted: #48604f;
+  --color-ink-warm: #2c4434;
+  --color-ink: #15271c;
+
+  /* Text sitting on the dark green sections.
+     on-dark-faint is the design's #6d8a79 nudged lighter — the original is
+     4.17:1 on brand-800, just under AA. #75917f is 4.59:1. */
+  --color-on-dark-faint: #75917f;
+  --color-on-dark-soft: #8aa895;
+  --color-on-dark: #a9c9b3;
+  --color-on-dark-strong: #d7e8dc;
+
+  /* Hairlines */
+  --color-line: #e8efe9;
+  --color-line-soft: #eef4ef;
+  --color-line-card: #e2ece4;
+  --color-line-hero: #e0ebe3;
+  --color-line-pill: #d8e6db;
+
+  /* Surfaces */
+  --color-surface: #ffffff;
+  --color-surface-tint: #f7faf7;
+  --color-surface-hero: #f4f9f5;
+}
+
+/* `inline` so the utilities resolve the next/font variables at use time. */
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+html {
+  /* Smooth-scroll for the nav + "View Subscription Plans" → #pricing. */
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* ==========================================================================
+   Motion system
+   --------------------------------------------------------------------------
+   Three durations, two easings, one entrance gesture (rise + fade). Every
+   moving thing on the site picks from these — nothing hand-rolls its own
+   timing, so the whole page shares one rhythm.
+
+   Rule: only `opacity`, `transform` and `filter` animate. Nothing here can
+   reflow the page, which is what keeps CLS at 0 while the hero, cards and
+   sticky bar are all moving.
+   ========================================================================== */
+:root {
+  --motion-fast: 150ms; /* pointer feedback: hover, press */
+  --motion-base: 260ms; /* state changes: toggle, card lift, sticky bar */
+  --motion-slow: 520ms; /* entrances: reveals, hero */
+
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1); /* entrances — settles softly */
+  --ease-ui: cubic-bezier(0.4, 0, 0.2, 1); /* interaction — even, neutral */
+
+  --rise: 16px; /* the one entrance distance */
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Scroll-triggered entrance.
+   Three layers, because a conversion page must never hide its own pricing:
+   1. Scoped to `.js`  — no JavaScript at all, nothing is ever hidden.
+   2. Failsafe delay   — if the bundle fails to load or throws, this still
+                         brings every element in after 4s, with no JS involved.
+   3. `.reveal-active` — the observer mounted and owns the timing, so the
+                         failsafe is cancelled.
+   The `.is-visible` rule is last so it wins the specificity tie with (3). */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(var(--rise));
+  animation: riseIn var(--motion-slow) var(--ease-brand) 4s both;
+}
+
+.js.reveal-active .reveal {
+  animation: none;
+}
+
+.js .reveal.is-visible {
+  animation: riseIn var(--motion-slow) var(--ease-brand) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* Above-the-fold entrance — plays on load, no observer needed. */
+.enter {
+  animation: riseIn var(--motion-slow) var(--ease-brand) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+/* Every button and link-styled-as-button. One feedback gesture everywhere. */
+.press {
+  transition:
+    transform var(--motion-fast) var(--ease-ui),
+    filter var(--motion-fast) var(--ease-ui),
+    background-color var(--motion-fast) var(--ease-ui),
+    border-color var(--motion-fast) var(--ease-ui),
+    color var(--motion-fast) var(--ease-ui),
+    box-shadow var(--motion-base) var(--ease-ui);
+}
+
+.press:hover {
+  transform: translateY(-1px);
+}
+
+.press:active {
+  transform: translateY(1px);
+}
+
+/* Content cards — a slightly larger, slower lift than buttons. */
+.card-lift {
+  transition:
+    transform var(--motion-base) var(--ease-ui),
+    border-color var(--motion-base) var(--ease-ui),
+    box-shadow var(--motion-base) var(--ease-ui);
+}
+
+.card-lift:hover {
+  transform: translateY(-3px);
+}
+
+/* Price swapping between weekly and monthly. */
+@keyframes priceSwap {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.price-swap {
+  animation: priceSwap var(--motion-base) var(--ease-brand) both;
+}
+
+/* Sticky-CTA button pulse, from the design. */
+@keyframes thPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+.th-pulse {
+  animation: thPulse 2.8s ease-in-out infinite;
+}
+
+/* One switch turns the whole system off. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .js .reveal,
+  .js .reveal.is-visible,
+  .enter {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .press:hover,
+  .press:active,
+  .card-lift:hover {
+    transform: none;
+  }
+
+  .th-pulse {
+    animation: none;
+  }
+}
