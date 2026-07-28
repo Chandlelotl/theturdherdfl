@@ -54,7 +54,10 @@ export const plans = {
     id: "trial",
     name: "Trial Sweep",
     price: { weekly: 10, monthly: 10 },
-    urls: { weekly: "#stripe-trial", monthly: "#stripe-trial" },
+    urls: {
+      weekly: "https://buy.stripe.com/test_00waEWdtd6b172098Q2Ji00",
+      monthly: "https://buy.stripe.com/test_00waEWdtd6b172098Q2Ji00",
+    },
     cta: "Claim $10 Trial Sweep",
     features: [],
     oneTime: true,
@@ -64,7 +67,10 @@ export const plans = {
     name: "The Clean Sweep",
     category: "Basic Care",
     price: { weekly: 20, monthly: 87 },
-    urls: { weekly: "#stripe-basic-w", monthly: "#stripe-basic-m" },
+    urls: {
+      weekly: "https://buy.stripe.com/test_dRm00icp9fLB1HGacU2Ji01",
+      monthly: "https://buy.stripe.com/test_28EcN4cp98j90DCfxe2Ji02",
+    },
     cta: "Select Basic Plan",
     features: [
       "Full yard waste scoop",
@@ -79,7 +85,10 @@ export const plans = {
     category: "Standard Care",
     popular: true,
     price: { weekly: 28, monthly: 121 },
-    urls: { weekly: "#stripe-standard-w", monthly: "#stripe-standard-m" },
+    urls: {
+      weekly: "https://buy.stripe.com/test_14A9ASah19nd0DCacU2Ji03",
+      monthly: "https://buy.stripe.com/test_3cI3cu4WH42T5XWeta2Ji04",
+    },
     cta: "Select Standard",
     features: [
       "EVERYTHING IN BASIC",
@@ -93,7 +102,10 @@ export const plans = {
     name: "The Pristine Paws",
     category: "VIP Care",
     price: { weekly: 38, monthly: 165 },
-    urls: { weekly: "#stripe-vip-w", monthly: "#stripe-vip-m" },
+    urls: {
+      weekly: "https://buy.stripe.com/test_4gMaEW4WHeHxdqo3Ow2Ji05",
+      monthly: "https://buy.stripe.com/test_14AeVcgFpbvlbigdp62Ji06",
+    },
     cta: "Select VIP Plan",
     features: [
       "EVERYTHING IN STANDARD",
