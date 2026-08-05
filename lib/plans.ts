@@ -2,8 +2,9 @@
  * Single source of truth for Stripe Payment Link URLs + pricing display data.
  * Nothing else in the app may reference a Stripe URL (see CLAUDE.md rule 3).
  *
- * URL lifecycle: placeholders (now) → test-mode links (Phase 3) → live links (Phase 5).
- * Only the `urls` values change between phases.
+ * URL lifecycle: placeholders → sandbox links → LIVE links (where we are now).
+ * These take real money. The sandbox equivalents live in the separate sandbox
+ * account and are no longer referenced anywhere.
  */
 
 export type Billing = "weekly" | "monthly";
@@ -32,11 +33,18 @@ export type Plan = {
 };
 
 /**
- * MONTHLY PRICES ARE PLACEHOLDERS pending client confirmation (docs/07-client-questions.md Q1).
- * Computed as per-visit × 4.33 weekly visits. Weekly service either way.
+ * MONTHLY PRICES ARE CLIENT-CONFIRMED (Laura, Aug 5 2026 — docs/07-client-questions.md Q1).
+ * Service is weekly on every plan; the interval only changes how it's billed.
  *
- * PASTING STRIPE LINKS — replace the 7 `#stripe-*` placeholders below with the
- * Payment Link URLs from docs/04-stripe-setup.md Step 2. Nothing else changes:
+ * Monthly is deliberately the cheaper option: per-visit × 4 rather than the
+ * true × 4.33 average. That's ~7.6% off, and over a year it works out to
+ * exactly one monthly payment free (52 weekly charges vs 12 monthly ones).
+ * The discount is the whole point — it's what gives a customer a reason to
+ * pick monthly — so the cards surface it via planAnnualSaving() below.
+ *
+ * The 7 URLs below map 1:1 to live Payment Links in acct_1TxpFwPbz1Xs2Wny.
+ * Each collects name/email/phone/address, offers the interval-matched add-ons,
+ * requires the service-window dropdown, and redirects to /thank-you:
  *
  *   Trial            → trial.urls.weekly   (also serves monthly; one-time charge)
  *   Basic Weekly     → basic.urls.weekly
@@ -55,8 +63,8 @@ export const plans = {
     name: "Trial Sweep",
     price: { weekly: 10, monthly: 10 },
     urls: {
-      weekly: "https://buy.stripe.com/test_00waEWdtd6b172098Q2Ji00",
-      monthly: "https://buy.stripe.com/test_00waEWdtd6b172098Q2Ji00",
+      weekly: "https://buy.stripe.com/14A4gBd4c8Wf5Wj4wgbsc01",
+      monthly: "https://buy.stripe.com/14A4gBd4c8Wf5Wj4wgbsc01",
     },
     cta: "Claim $10 Trial Sweep",
     features: [],
@@ -66,10 +74,10 @@ export const plans = {
     id: "basic",
     name: "The Clean Sweep",
     category: "Basic Care",
-    price: { weekly: 20, monthly: 87 },
+    price: { weekly: 20, monthly: 80 },
     urls: {
-      weekly: "https://buy.stripe.com/test_dRm00icp9fLB1HGacU2Ji01",
-      monthly: "https://buy.stripe.com/test_28EcN4cp98j90DCfxe2Ji02",
+      weekly: "https://buy.stripe.com/bJe3cxc08egz0BZ9QAbsc02",
+      monthly: "https://buy.stripe.com/cNi4gB9S01tN84r9QAbsc07",
     },
     cta: "Select Basic Plan",
     features: [
@@ -84,10 +92,10 @@ export const plans = {
     name: "The Herd Standard",
     category: "Standard Care",
     popular: true,
-    price: { weekly: 28, monthly: 121 },
+    price: { weekly: 28, monthly: 112 },
     urls: {
-      weekly: "https://buy.stripe.com/test_14A9ASah19nd0DCacU2Ji03",
-      monthly: "https://buy.stripe.com/test_3cI3cu4WH42T5XWeta2Ji04",
+      weekly: "https://buy.stripe.com/00w9AVe8ggoH0BZ3scbsc00",
+      monthly: "https://buy.stripe.com/5kQ7sNe8g6O784r0g0bsc08",
     },
     cta: "Select Standard",
     features: [
@@ -101,10 +109,10 @@ export const plans = {
     id: "vip",
     name: "The Pristine Paws",
     category: "VIP Care",
-    price: { weekly: 38, monthly: 165 },
+    price: { weekly: 38, monthly: 152 },
     urls: {
-      weekly: "https://buy.stripe.com/test_4gMaEW4WHeHxdqo3Ow2Ji05",
-      monthly: "https://buy.stripe.com/test_14AeVcgFpbvlbigdp62Ji06",
+      weekly: "https://buy.stripe.com/cNi00laW4a0jgAX4wgbsc03",
+      monthly: "https://buy.stripe.com/3cIfZjc081tN4SfgeYbsc09",
     },
     cta: "Select VIP Plan",
     features: [
@@ -143,6 +151,31 @@ export const billingCopy: Record<
     subLine: "per month · weekly visits included",
   },
 };
+
+/**
+ * What a customer saves over a year by paying monthly instead of weekly —
+ * 52 weekly charges against 12 monthly ones. Falls out of the ×4 monthly
+ * rate, and lands on exactly one monthly payment for every tier.
+ */
+export function planAnnualSaving(plan: Plan): number {
+  if (plan.oneTime) return 0;
+  return plan.price.weekly * 52 - plan.price.monthly * 12;
+}
+
+/**
+ * Sub-line under the price. Monthly names the saving in dollars rather than a
+ * percentage — concrete beats abstract — and keeps "weekly visits" in view so
+ * nobody reads "monthly" as one visit a month.
+ */
+export function planSubLine(plan: Plan, billing: Billing): string {
+  if (billing === "weekly") return billingCopy.weekly.subLine;
+  return `Weekly visits · save $${planAnnualSaving(plan)}/year`;
+}
+
+/** Biggest saving across the tiers — drives the hint under the toggle. */
+export const maxAnnualSaving: number = Math.max(
+  ...pricingTiers.map(planAnnualSaving),
+);
 
 /**
  * Optional items the customer adds inside Stripe checkout — not sold on this site.

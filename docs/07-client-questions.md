@@ -9,16 +9,29 @@
 | Domain | **TheTurdHerdFL.com** |
 | Logo | Laura is double-checking; social links still pending |
 
+## ✅ Answered (August 5, 2026, via Laura)
+
+| Question | Answer |
+|---|---|
+| Monthly pricing | **Take the discount** → ×4 not ×4.33, so **$80 / $112 / $152** per month. Saves the customer one monthly payment a year; the cards surface it as "save $80/$112/$152 a year". |
+| Photos | None yet — new business. Stock imagery stays for now. |
+| Stripe live account | Done and activated. All 7 live Payment Links built in `acct_1TxpFwPbz1Xs2Wny`. |
+
 ## ❓ Still open
 
-1. ⛔ **Exact monthly prices.** "Billed monthly" needs concrete amounts. Recommendation: weekly × 4.33 (average weeks per month), rounded → **$87 / $121 / $165** per month, with add-ons at $13/mo per extra dog and $22/mo oversized yard. Alternative: flat ×4 ($80/$112/$152) — cleaner numbers but she'd undercharge ~8% on average. Her call; building with ×4.33 placeholders meanwhile. *(Blocks live Stripe setup only, not the build.)*
-2. ⛔ **Stripe invite** — nudge once the owner has created the account (need Developer team invite to configure).
-3. ⛔ **Domain registration** — who buys TheTurdHerdFL.com? If her: I'll send the exact DNS records to point it at Vercel. Worth doing soon so the name doesn't get taken.
-4. **Meta Pixel ID** from the FB/IG ads account (launch without it if ads aren't set up yet; add later).
-5. **Notification email** — which address should get Stripe's "new subscriber" alerts?
-6. **Out-of-area signups** — checkout won't block ZIPs outside the service area; OK to refund/cancel those manually in v1?
-7. **Trial terms** — $10 trial = one visit, standard yard? Require the $40 cleanup add-on for yards unscooped 30+ days?
-8. **Logo + social links** — chase when Laura reverts.
+1. ⛔ **DNS for TheTurdHerdFL.com.** Registered at GoDaddy (expires 2027-07-27) but still pointing at GoDaddy parking, so the apex 404s. The live Stripe links already redirect to `https://theturdherdfl.com/thank-you`, so **until DNS is switched, anyone who pays lands on a parked page.** Blocks launch, nothing else.
+2. **Trial terms** — $10 trial = one visit, standard yard? Require the $40 cleanup add-on for yards unscooped 30+ days? Matters now that the trial link is live and it's the cheapest thing to click.
+3. **Notification email** — Laura needs to switch on her own Stripe payment alerts (Settings → Communication preferences); the ones enabled so far are scoped to Awais's login only.
+4. **Meta Pixel ID** from the FB/IG ads account (site launches fine without it; no ad attribution until it's in).
+5. **Out-of-area signups** — checkout won't block ZIPs outside the service area; OK to refund/cancel those manually in v1?
+6. **Social links** — Facebook / Instagram URLs for the footer.
+7. **Higher-resolution logo** — current source artwork is only 322px, which caps how large it can render.
+
+## 🧹 Housekeeping in the live Stripe account
+
+- The three original monthly links ($87 / $121 / $165) are **deactivated**, not deleted — reactivate from the dashboard if the discount is ever reversed.
+- Several products carry duplicate prices from repeated copy-to-live runs (Oversized Yard has four identical $22/mo prices). Harmless, but worth archiving the unused ones before launch so the catalogue stays readable.
+- Monthly add-ons stayed at the ×4.33 rate ($13/mo extra dog, $22/mo oversized yard) rather than being discounted alongside the plans — Laura only confirmed the discount on the core plans. Flag if she wants them aligned to ×4 ($12 / $20).
 
 ---
 

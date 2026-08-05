@@ -6,7 +6,9 @@ import { stagger } from "@/lib/motion";
 import {
   billingCopy,
   DEFAULT_BILLING,
+  maxAnnualSaving,
   planPrice,
+  planSubLine,
   planUrl,
   plans,
   pricingTiers,
@@ -68,6 +70,14 @@ export default function PricingTable() {
             );
           })}
         </div>
+
+        {/* The monthly rate is a real discount (×4 not ×4.33), so it has to be
+            visible before the toggle is touched — weekly is the default, and
+            most visitors never switch. Wording holds in both states, so
+            nothing moves when they do. */}
+        <p className="text-[13.5px] font-semibold text-brand-500">
+          Monthly billing saves up to ${maxAnnualSaving} a year
+        </p>
       </div>
 
       <ul className="grid items-stretch gap-5 sm:grid-cols-[repeat(auto-fit,minmax(272px,1fr))]">
@@ -112,7 +122,7 @@ export default function PricingTable() {
               key={`${billing}-sub`}
               className="price-swap mt-1 mb-[26px] text-[13px] text-ink-soft"
             >
-              {copy.subLine}
+              {planSubLine(plan, billing)}
             </p>
 
             <ul className="mb-[30px] flex flex-1 flex-col gap-[13px]">
